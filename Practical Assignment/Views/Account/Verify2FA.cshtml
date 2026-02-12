@@ -1,0 +1,38 @@
+@model Practical_Assignment.ViewModels.Verify2FAViewModel
+@{
+    ViewData["Title"] = "Two-Factor Authentication";
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5">
+        <div class="card shadow">
+       <div class="card-header bg-success text-white text-center">
+        <h3 class="mb-0"><i class="fas fa-shield-alt me-2"></i>Two-Factor Authentication</h3>
+       </div>
+  <div class="card-body">
+    <p class="text-muted text-center mb-4">Enter the 6-digit verification code from your authenticator app.</p>
+
+    <form asp-action="Verify2FA" asp-controller="Account" method="post">
+        @Html.AntiForgeryToken()
+
+   <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+   <div class="mb-3">
+ <label asp-for="Code" class="form-label"></label>
+<div class="input-group">
+      <span class="input-group-text"><i class="fas fa-lock"></i></span>
+           <input asp-for="Code" class="form-control form-control-lg text-center" maxlength="6" placeholder="000000" autofocus />
+     </div>
+        <span asp-validation-for="Code" class="text-danger"></span>
+     </div>
+
+     <div class="d-grid">
+      <button type="submit" class="btn btn-success btn-lg">
+     <i class="fas fa-check me-2"></i>Verify
+   </button>
+     </div>
+     </form>
+      </div>
+    </div>
+    </div>
+</div>

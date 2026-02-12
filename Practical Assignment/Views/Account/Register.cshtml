@@ -1,0 +1,173 @@
+@model Practical_Assignment.ViewModels.RegisterViewModel
+@{
+    ViewData["Title"] = "Register";
+    var siteKey = ViewBag.RecaptchaSiteKey as string;
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-8 col-lg-6">
+     <div class="card shadow">
+            <div class="card-header bg-success text-white text-center">
+  <h3 class="mb-0"><i class="fas fa-user-plus me-2"></i>Membership Registration</h3>
+          <small>Fresh Farm Market</small>
+            </div>
+            <div class="card-body">
+              <form asp-action="Register" asp-controller="Account" method="post" enctype="multipart/form-data" id="registerForm">
+        @Html.AntiForgeryToken()
+
+   <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+      <div class="mb-3">
+       <label asp-for="FullName" class="form-label"></label>
+<input asp-for="FullName" class="form-control" placeholder="Enter your full name" />
+    <span asp-validation-for="FullName" class="text-danger"></span>
+         </div>
+
+ <div class="mb-3">
+  <label asp-for="CreditCardNo" class="form-label"></label>
+        <input asp-for="CreditCardNo" class="form-control" placeholder="Enter credit card number" maxlength="19" />
+<span asp-validation-for="CreditCardNo" class="text-danger"></span>
+            </div>
+
+         <div class="mb-3">
+   <label asp-for="Gender" class="form-label"></label>
+  <select asp-for="Gender" class="form-select">
+    <option value="">-- Select Gender --</option>
+   <option value="Male">Male</option>
+      <option value="Female">Female</option>
+  </select>
+   <span asp-validation-for="Gender" class="text-danger"></span>
+     </div>
+
+  <div class="mb-3">
+      <label asp-for="MobileNo" class="form-label"></label>
+                <input asp-for="MobileNo" class="form-control" placeholder="e.g. 91234567" maxlength="8" />
+   <span asp-validation-for="MobileNo" class="text-danger"></span>
+      </div>
+
+           <div class="mb-3">
+ <label asp-for="DeliveryAddress" class="form-label"></label>
+   <textarea asp-for="DeliveryAddress" class="form-control" rows="2" placeholder="Enter delivery address"></textarea>
+    <span asp-validation-for="DeliveryAddress" class="text-danger"></span>
+     </div>
+
+     <div class="mb-3">
+      <label asp-for="Email" class="form-label"></label>
+           <input asp-for="Email" class="form-control" type="email" placeholder="Enter email address" />
+  <span asp-validation-for="Email" class="text-danger"></span>
+</div>
+
+     <div class="mb-3">
+     <label asp-for="Password" class="form-label"></label>
+           <input asp-for="Password" class="form-control" type="password" id="passwordInput" placeholder="Min 12 chars, upper, lower, digit, special" />
+<span asp-validation-for="Password" class="text-danger"></span>
+          <div id="passwordStrength" class="mt-2"></div>
+    <small class="text-muted">Min 12 characters. Must include: lowercase, uppercase, number, special character.</small>
+        </div>
+
+  <div class="mb-3">
+ <label asp-for="ConfirmPassword" class="form-label"></label>
+     <input asp-for="ConfirmPassword" class="form-control" type="password" placeholder="Re-enter password" />
+   <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+            </div>
+
+  <div class="mb-3">
+       <label asp-for="Photo" class="form-label"></label>
+   <input asp-for="Photo" class="form-control" type="file" accept=".jpg,.jpeg" />
+   <span asp-validation-for="Photo" class="text-danger"></span>
+             <small class="text-muted">Only .JPG files are allowed.</small>
+        </div>
+
+  <div class="mb-3">
+ <label asp-for="AboutMe" class="form-label"></label>
+     <textarea asp-for="AboutMe" class="form-control" rows="3" placeholder="Tell us about yourself (special characters allowed)"></textarea>
+     <span asp-validation-for="AboutMe" class="text-danger"></span>
+         </div>
+
+       <input type="hidden" asp-for="RecaptchaToken" id="recaptchaToken" />
+
+        <div class="d-grid">
+                <button type="submit" class="btn btn-success btn-lg">
+  <i class="fas fa-user-plus me-2"></i>Register
+        </button>
+       </div>
+
+      <div class="text-center mt-3">
+  <p>Already have an account? <a asp-controller="Account" asp-action="Login" class="text-success fw-bold">Login here</a></p>
+           </div>
+      </form>
+  </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        var isRecaptchaConfigured = !string.IsNullOrEmpty(siteKey)
+            && !siteKey.StartsWith("YOUR_")
+            && !siteKey.StartsWith("PASTE_");
+    }
+    @if (isRecaptchaConfigured)
+    {
+        <script src="https://www.google.com/recaptcha/api.js?render=@siteKey"></script>
+      <script>
+       var submitted = false;
+   document.getElementById('registerForm').addEventListener('submit', function (e) {
+           if (submitted) return; // allow the real submit to go through
+                e.preventDefault();
+ grecaptcha.ready(function () {
+        grecaptcha.execute('@siteKey', { action: 'register' }).then(function (token) {
+       document.getElementById('recaptchaToken').value = token;
+submitted = true;
+    document.getElementById('registerForm').submit();
+         });
+         });
+     });
+    </script>
+    }
+
+  <script>
+ // Client-side password strength checker
+ document.getElementById('passwordInput').addEventListener('input', function () {
+    var password = this.value;
+  var strengthDiv = document.getElementById('passwordStrength');
+ var strength = 0;
+  var feedback = [];
+
+  if (password.length >= 12) { strength++; } else { feedback.push('At least 12 characters'); }
+            if (/[a-z]/.test(password)) { strength++; } else { feedback.push('Lowercase letter'); }
+    if (/[A-Z]/.test(password)) { strength++; } else { feedback.push('Uppercase letter'); }
+            if (/\d/.test(password)) { strength++; } else { feedback.push('Number'); }
+          if (/[^a-zA-Z\d]/.test(password)) { strength++; } else { feedback.push('Special character'); }
+
+        var progressClass = '';
+          var label = '';
+   var percent = (strength / 5) * 100;
+
+            if (strength <= 2) { progressClass = 'bg-danger'; label = 'Weak'; }
+      else if (strength <= 3) { progressClass = 'bg-warning'; label = 'Fair'; }
+    else if (strength <= 4) { progressClass = 'bg-info'; label = 'Good'; }
+        else { progressClass = 'bg-success'; label = 'Strong'; }
+
+        var html = '<div class="progress" style="height: 8px;"><div class="progress-bar ' + progressClass + '" style="width: ' + percent + '%;"></div></div>';
+        html += '<small class="' + (strength === 5 ? 'text-success' : 'text-muted') + '">' + label;
+          if (feedback.length > 0 && password.length > 0) {
+        html += ' — Missing: ' + feedback.join(', ');
+            }
+    html += '</small>';
+        strengthDiv.innerHTML = password.length > 0 ? html : '';
+   });
+
+        // Client-side file validation
+        document.querySelector('input[type="file"]').addEventListener('change', function () {
+            var file = this.files[0];
+      if (file) {
+                var ext = file.name.split('.').pop().toLowerCase();
+       if (ext !== 'jpg' && ext !== 'jpeg') {
+                  alert('Only .JPG files are allowed.');
+    this.value = '';
+     }
+      }
+        });
+    </script>
+}

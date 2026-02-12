@@ -1,0 +1,85 @@
+@model Practical_Assignment.ViewModels.LoginViewModel
+@{
+ ViewData["Title"] = "Login";
+    var siteKey = ViewBag.RecaptchaSiteKey as string;
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5">
+        <div class="card shadow">
+        <div class="card-header bg-success text-white text-center">
+         <h3 class="mb-0"><i class="fas fa-sign-in-alt me-2"></i>Login</h3>
+    <small>Fresh Farm Market</small>
+         </div>
+    <div class="card-body">
+     <form asp-action="Login" asp-controller="Account" method="post" id="loginForm">
+    @Html.AntiForgeryToken()
+
+      <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+        <div class="mb-3">
+      <label asp-for="Email" class="form-label"></label>
+             <div class="input-group">
+     <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+      <input asp-for="Email" class="form-control" type="email" placeholder="Enter your email" />
+         </div>
+       <span asp-validation-for="Email" class="text-danger"></span>
+           </div>
+
+       <div class="mb-3">
+        <label asp-for="Password" class="form-label"></label>
+    <div class="input-group">
+      <span class="input-group-text"><i class="fas fa-lock"></i></span>
+           <input asp-for="Password" class="form-control" type="password" placeholder="Enter your password" />
+     </div>
+              <span asp-validation-for="Password" class="text-danger"></span>
+             </div>
+
+    <input type="hidden" asp-for="RecaptchaToken" id="recaptchaToken" />
+
+        <div class="d-grid">
+            <button type="submit" class="btn btn-success btn-lg">
+          <i class="fas fa-sign-in-alt me-2"></i>Login
+            </button>
+      </div>
+
+        <div class="text-center mt-3">
+      <a asp-controller="Account" asp-action="ForgotPassword" class="text-muted">Forgot Password?</a>
+          </div>
+
+       <hr />
+
+            <div class="text-center">
+       <p>Don't have an account? <a asp-controller="Account" asp-action="Register" class="text-success fw-bold">Register here</a></p>
+         </div>
+  </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+  var isRecaptchaConfigured = !string.IsNullOrEmpty(siteKey)
+            && !siteKey.StartsWith("YOUR_")
+     && !siteKey.StartsWith("PASTE_");
+    }
+    @if (isRecaptchaConfigured)
+    {
+        <script src="https://www.google.com/recaptcha/api.js?render=@siteKey"></script>
+      <script>
+            var submitted = false;
+ document.getElementById('loginForm').addEventListener('submit', function (e) {
+ if (submitted) return;
+      e.preventDefault();
+                grecaptcha.ready(function () {
+          grecaptcha.execute('@siteKey', { action: 'login' }).then(function (token) {
+       document.getElementById('recaptchaToken').value = token;
+           submitted = true;
+      document.getElementById('loginForm').submit();
+       });
+        });
+            });
+ </script>
+    }
+}

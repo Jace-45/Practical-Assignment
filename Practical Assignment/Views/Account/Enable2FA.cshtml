@@ -1,0 +1,56 @@
+@{
+    ViewData["Title"] = "Enable Two-Factor Authentication";
+    var secret = ViewBag.Secret as string;
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6">
+        <div class="card shadow">
+       <div class="card-header bg-success text-white text-center">
+  <h3 class="mb-0"><i class="fas fa-shield-alt me-2"></i>Enable 2FA</h3>
+    </div>
+       <div class="card-body">
+   <div class="alert alert-info">
+     <h5><i class="fas fa-info-circle me-2"></i>Setup Instructions</h5>
+         <ol>
+    <li>Install an authenticator app (e.g. Google Authenticator, Microsoft Authenticator)</li>
+ <li>Add a new account using the secret key below</li>
+           <li>Enter the 6-digit code from the app to verify</li>
+       </ol>
+  </div>
+
+      <div class="text-center mb-4">
+    <h5>Your Secret Key:</h5>
+        <code class="fs-4 user-select-all">@secret</code>
+   <p class="text-muted mt-2"><small>Enter this key manually into your authenticator app.</small></p>
+      </div>
+
+    <form asp-action="Enable2FA" asp-controller="Account" method="post">
+  @Html.AntiForgeryToken()
+
+  <input type="hidden" name="secret" value="@secret" />
+
+      <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+  <div class="mb-3">
+   <label for="code" class="form-label">Verification Code</label>
+    <div class="input-group">
+<span class="input-group-text"><i class="fas fa-lock"></i></span>
+       <input type="text" name="code" id="code" class="form-control form-control-lg text-center" maxlength="6" placeholder="000000" required />
+       </div>
+    </div>
+
+    <div class="d-grid">
+    <button type="submit" class="btn btn-success btn-lg">
+   <i class="fas fa-check me-2"></i>Verify &amp; Enable 2FA
+      </button>
+  </div>
+
+       <div class="text-center mt-3">
+    <a asp-controller="Home" asp-action="Index" class="text-muted">Cancel</a>
+     </div>
+         </form>
+ </div>
+        </div>
+    </div>
+</div>
